@@ -1,0 +1,1637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartShop Pro | Business Management</title>
+
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#141c30;
+  --panel2:#1b2740;
+  --text:#edf2ff;
+  --muted:#91a0bb;
+  --primary:#7867ff;
+  --green:#21c58b;
+  --red:#ff647c;
+  --border:#293651;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button,input,select,textarea { font:inherit; }
+
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:10px 15px;
+  background:var(--primary);
+  color:white;
+}
+
+button:hover { opacity:.85; }
+
+input,select,textarea {
+  width:100%;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#0d1629;
+  color:white;
+  outline:none;
+}
+
+input:focus,select:focus {
+  border-color:var(--primary);
+}
+
+.app {
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar {
+  width:245px;
+  background:#10182a;
+  border-right:1px solid var(--border);
+  padding:22px 15px;
+  position:fixed;
+  height:100vh;
+  overflow:auto;
+}
+
+.logo {
+  font-size:22px;
+  font-weight:bold;
+  padding:10px;
+  margin-bottom:25px;
+}
+
+.logo span { color:var(--primary); }
+
+.nav-title {
+  color:var(--muted);
+  font-size:11px;
+  margin:20px 10px 9px;
+  text-transform:uppercase;
+}
+
+.nav button {
+  width:100%;
+  text-align:left;
+  background:transparent;
+  color:#b7c3db;
+  margin:3px 0;
+  padding:12px;
+}
+
+.nav button.active,
+.nav button:hover {
+  background:#252c4b;
+  color:white;
+}
+
+.main {
+  margin-left:245px;
+  width:calc(100% - 245px);
+  padding:25px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:28px;
+}
+
+.topbar h2 { margin:0; }
+
+.user {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.page-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.page-heading h2 { margin:0; }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  min-width:0;
+}
+
+.card small { color:var(--muted); }
+
+.stat {
+  font-size:26px;
+  font-weight:bold;
+  margin:12px 0 5px;
+}
+
+.green { color:var(--green); }
+.red { color:var(--red); }
+
+.section {
+  background:var(--panel);
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  margin-bottom:20px;
+}
+
+.section h3 { margin-top:0; }
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+
+.field label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+.field.full { grid-column:1/-1; }
+
+.form-actions {
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+  flex-wrap:wrap;
+}
+
+.secondary { background:#33415e; }
+.danger { background:#a8334b; }
+.success { background:#128a67; }
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th,td {
+  padding:13px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+th { color:var(--muted); }
+
+.badge {
+  padding:5px 9px;
+  border-radius:20px;
+  background:#263b51;
+  color:#7be3bb;
+  font-size:11px;
+}
+
+.actions { display:flex; gap:6px; }
+
+.actions button {
+  padding:6px 9px;
+  font-size:11px;
+}
+
+.search {
+  max-width:300px;
+  margin-bottom:15px;
+}
+
+.notice {
+  padding:13px;
+  background:#392b20;
+  border-radius:8px;
+  color:#ffd08a;
+  margin-bottom:12px;
+}
+
+.bill-summary {
+  max-width:350px;
+  margin-left:auto;
+  line-height:2;
+}
+
+.bill-summary strong {
+  float:right;
+}
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#253754;
+  padding:13px 20px;
+  border-radius:9px;
+  display:none;
+  z-index:100;
+}
+
+@media(max-width:950px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:650px) {
+  .sidebar {
+    width:65px;
+    padding:12px 5px;
+  }
+  .logo {
+    font-size:12px;
+    overflow:hidden;
+    padding:5px;
+  }
+  .nav-title { display:none; }
+  .nav button {
+    font-size:0;
+    text-align:center;
+    padding:13px 3px;
+  }
+  .nav button::first-letter { font-size:17px; }
+  .main {
+    margin-left:65px;
+    width:calc(100% - 65px);
+    padding:13px;
+  }
+  .grid { grid-template-columns:1fr 1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  .field.full { grid-column:auto; }
+  .topbar { align-items:flex-start; }
+  .user { display:none; }
+  .stat { font-size:20px; }
+}
+
+@media print {
+  body { background:white;color:black; }
+  .sidebar,.topbar,.no-print,.page-heading button { display:none!important; }
+  .main { margin:0;width:100%;padding:0; }
+  .page { display:none!important; }
+  #billing { display:block!important; }
+  #billing .section { border:0;color:black; }
+  #billing input,#billing select { display:none; }
+  #invoicePreview { color:black; }
+  #invoicePreview table { min-width:0; }
+  #invoicePreview th,#invoicePreview td {
+    color:black;border-bottom:1px solid #ddd;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">SMART<span>SHOP</span></div>
+
+  <div class="nav">
+    <div class="nav-title">Main menu</div>
+    <button class="active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <button onclick="showPage('billing',this)">🧾 Billing</button>
+    <button onclick="showPage('products',this)">📦 Products</button>
+    <button onclick="showPage('customers',this)">👥 Customers</button>
+    <button onclick="showPage('suppliers',this)">🚚 Suppliers</button>
+
+    <div class="nav-title">Management</div>
+    <button onclick="showPage('expenses',this)">💸 Expenses</button>
+    <button onclick="showPage('employees',this)">👨‍💼 Employees</button>
+    <button onclick="showPage('transactions',this)">📜 Transactions</button>
+    <button onclick="showPage('reports',this)">📈 Reports</button>
+
+    <div class="nav-title">System</div>
+    <button onclick="showPage('settings',this)">⚙️ Settings</button>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h2 id="pageTitle">Business Dashboard</h2>
+    <div class="user" id="today"></div>
+  </div>
+  <div class="user">Administrator · SmartShop Pro</div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+<div class="page-heading">
+  <h2>Business Overview</h2>
+  <button onclick="render()">↻ Refresh</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <small>Today's Sales</small>
+    <div class="stat" id="todaySales">Rs. 0</div>
+    <small>Today's revenue</small>
+  </div>
+
+  <div class="card">
+    <small>Total Sales</small>
+    <div class="stat" id="totalSales">Rs. 0</div>
+    <small>All recorded sales</small>
+  </div>
+
+  <div class="card">
+    <small>Estimated Profit</small>
+    <div class="stat green" id="profit">Rs. 0</div>
+    <small>Sales profit before expenses</small>
+  </div>
+
+  <div class="card">
+    <small>Total Expenses</small>
+    <div class="stat red" id="totalExpenses">Rs. 0</div>
+    <small>Recorded expenses</small>
+  </div>
+
+  <div class="card">
+    <small>Customers</small>
+    <div class="stat" id="customerCount">0</div>
+  </div>
+
+  <div class="card">
+    <small>Suppliers</small>
+    <div class="stat" id="supplierCount">0</div>
+  </div>
+
+  <div class="card">
+    <small>Products</small>
+    <div class="stat" id="productCount">0</div>
+  </div>
+
+  <div class="card">
+    <small>Low Stock</small>
+    <div class="stat red" id="lowStock">0</div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Low Stock Notifications</h3>
+  <div id="stockAlerts">No low-stock products.</div>
+</div>
+
+<div class="section">
+  <h3>Recent Business Activities</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Activity</th>
+          <th>Details</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="recentActivities"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- BILLING -->
+
+<section id="billing" class="page">
+
+<div class="page-heading">
+  <h2>Create New Invoice</h2>
+  <button onclick="newBill()" class="secondary">New Bill</button>
+</div>
+
+<div class="section">
+  <div class="form-grid">
+
+    <div class="field">
+      <label>Customer</label>
+      <select id="billCustomer"></select>
+    </div>
+
+    <div class="field">
+      <label>Payment Method</label>
+      <select id="paymentMethod">
+        <option>Cash</option>
+        <option>Bank Transfer</option>
+        <option>eSewa</option>
+        <option>Khalti</option>
+        <option>Fonepay QR</option>
+        <option>connectIPS</option>
+        <option>Credit (Udhar)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Product</label>
+      <select id="billProduct"></select>
+    </div>
+
+    <div class="field">
+      <label>Quantity</label>
+      <input type="number" id="billQty" value="1" min="1">
+    </div>
+
+    <div class="field">
+      <label>Discount (Rs.)</label>
+      <input type="number" id="billDiscount" value="0" min="0">
+    </div>
+
+    <div class="field">
+      <label>Tax / VAT (%)</label>
+      <input type="number" id="billTax" value="0" min="0" max="100">
+    </div>
+
+  </div>
+
+  <div class="form-actions">
+    <button onclick="addToCart()">+ Add Product</button>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Invoice Items</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cartTable"></tbody>
+    </table>
+  </div>
+
+  <div class="bill-summary">
+    <div>Subtotal <strong id="subtotal">Rs. 0</strong></div>
+    <div>Discount <strong id="discountShow">Rs. 0</strong></div>
+    <div>VAT / Tax <strong id="taxShow">Rs. 0</strong></div>
+    <hr>
+    <div>Total <strong id="grandTotal">Rs. 0</strong></div>
+  </div>
+
+  <div class="form-actions">
+    <button onclick="completeSale()" class="success">Complete Sale</button>
+    <button onclick="printInvoice()" class="secondary">Print Invoice</button>
+  </div>
+</div>
+
+<div class="section" id="invoicePreview">
+  <h2 id="invoiceShopName">SMARTSHOP PRO</h2>
+  <p id="invoiceShopDetails">Shop details</p>
+  <hr>
+  <h3>SALES INVOICE</h3>
+  <p id="invoiceNumber">Invoice: Pending</p>
+  <p id="invoiceCustomer">Customer: Walk-in Customer</p>
+  <p id="invoicePhone">Phone: -</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+      </thead>
+      <tbody id="invoiceItems"></tbody>
+    </table>
+  </div>
+  <h3 id="invoiceTotal">Total: Rs. 0</h3>
+  <p id="invoiceFooter">Thank you for shopping!</p>
+</div>
+
+</section>
+
+<!-- PRODUCTS -->
+
+<section id="products" class="page">
+
+<div class="page-heading">
+  <h2>Product Inventory</h2>
+</div>
+
+<div class="section">
+  <h3>Add New Product</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Product Name</label>
+      <input id="pName" placeholder="Product name">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <input id="pCategory" placeholder="Food, Clothes, Electronics">
+    </div>
+    <div class="field">
+      <label>Purchase Price</label>
+      <input type="number" id="pBuy" min="0">
+    </div>
+    <div class="field">
+      <label>Selling Price</label>
+      <input type="number" id="pSell" min="0">
+    </div>
+    <div class="field">
+      <label>Quantity</label>
+      <input type="number" id="pStock" min="0">
+    </div>
+    <div class="field">
+      <label>Minimum Stock Alert</label>
+      <input type="number" id="pMinimum" value="5" min="0">
+    </div>
+    <div class="field">
+      <label>Barcode / Product Code</label>
+      <input id="pBarcode" placeholder="Optional barcode">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="addProduct()">Save Product</button>
+  </div>
+</div>
+
+<div class="section">
+  <input class="search" id="productSearch" placeholder="Search products..." oninput="renderProducts()">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Product</th><th>Category</th>
+          <th>Buy Price</th><th>Sell Price</th>
+          <th>Stock</th><th>Profit / Unit</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="productTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- CUSTOMERS -->
+
+<section id="customers" class="page">
+
+<div class="page-heading"><h2>Customer Management</h2></div>
+
+<div class="section">
+  <h3>Register Customer</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Customer Name</label>
+      <input id="cName">
+    </div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input id="cPhone">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="cEmail">
+    </div>
+    <div class="field">
+      <label>Address</label>
+      <input id="cAddress">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="addCustomer()">Register Customer</button>
+  </div>
+</div>
+
+<div class="section">
+  <input class="search" id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Purchases</th><th>Credit Due</th><th>Action</th></tr>
+      </thead>
+      <tbody id="customerTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- SUPPLIERS -->
+
+<section id="suppliers" class="page">
+
+<div class="page-heading"><h2>Supplier Management</h2></div>
+
+<div class="section">
+  <h3>Register Supplier</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Supplier Name</label>
+      <input id="sName">
+    </div>
+    <div class="field">
+      <label>Phone</label>
+      <input id="sPhone">
+    </div>
+    <div class="field">
+      <label>Company</label>
+      <input id="sCompany">
+    </div>
+    <div class="field">
+      <label>PAN / VAT Number</label>
+      <input id="sPan">
+    </div>
+    <div class="field">
+      <label>Address</label>
+      <input id="sAddress">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="addSupplier()">Save Supplier</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Company</th><th>Phone</th><th>PAN/VAT</th><th>Address</th></tr>
+      </thead>
+      <tbody id="supplierTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- EXPENSES -->
+
+<section id="expenses" class="page">
+
+<div class="page-heading"><h2>Expense Management</h2></div>
+
+<div class="section">
+  <h3>Record Expense</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Expense Title</label>
+      <input id="eTitle" placeholder="Rent, Electricity, Salary">
+    </div>
+    <div class="field">
+      <label>Amount (Rs.)</label>
+      <input id="eAmount" type="number" min="0">
+    </div>
+    <div class="field">
+      <label>Payment Method</label>
+      <select id="eMethod">
+        <option>Cash</option>
+        <option>Bank Transfer</option>
+        <option>eSewa</option>
+        <option>Khalti</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="addExpense()">Save Expense</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Expense</th><th>Method</th><th>Amount</th></tr></thead>
+      <tbody id="expenseTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- EMPLOYEES -->
+
+<section id="employees" class="page">
+
+<div class="page-heading"><h2>Employee Management</h2></div>
+
+<div class="section">
+  <h3>Register Employee</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Name</label>
+      <input id="empName">
+    </div>
+    <div class="field">
+      <label>Phone</label>
+      <input id="empPhone">
+    </div>
+    <div class="field">
+      <label>Position</label>
+      <select id="empRole">
+        <option>Manager</option>
+        <option>Cashier</option>
+        <option>Salesperson</option>
+        <option>Admin</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Monthly Salary</label>
+      <input id="empSalary" type="number" min="0">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="addEmployee()">Save Employee</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Salary</th></tr></thead>
+      <tbody id="employeeTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- TRANSACTIONS -->
+
+<section id="transactions" class="page">
+
+<div class="page-heading"><h2>Transaction History</h2></div>
+
+<div class="section">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th>Total</th><th>Paid</th><th>Due</th></tr></thead>
+      <tbody id="transactionTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- REPORTS -->
+
+<section id="reports" class="page">
+
+<div class="page-heading"><h2>Financial Reports</h2></div>
+
+<div class="grid">
+  <div class="card"><small>Total Revenue</small><div class="stat" id="reportRevenue">Rs. 0</div></div>
+  <div class="card"><small>Cost of Goods Sold</small><div class="stat" id="reportCost">Rs. 0</div></div>
+  <div class="card"><small>Gross Profit</small><div class="stat green" id="reportProfit">Rs. 0</div></div>
+  <div class="card"><small>Net Profit</small><div class="stat green" id="reportNet">Rs. 0</div></div>
+</div>
+
+<div class="section">
+  <h3>Monthly Sales Summary</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Sales</th><th>Transactions</th></tr></thead>
+      <tbody id="monthlyReport"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="settings" class="page">
+
+<div class="page-heading"><h2>Business Settings</h2></div>
+
+<div class="section">
+  <h3>Shop Information</h3>
+  <div class="form-grid">
+    <div class="field">
+      <label>Shop Name</label>
+      <input id="shopName">
+    </div>
+    <div class="field">
+      <label>Phone</label>
+      <input id="shopPhone">
+    </div>
+    <div class="field">
+      <label>Address</label>
+      <input id="shopAddress">
+    </div>
+    <div class="field">
+      <label>PAN Number</label>
+      <input id="shopPan">
+    </div>
+    <div class="field">
+      <label>VAT Number</label>
+      <input id="shopVat">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Data Backup & Recovery</h3>
+  <p style="color:var(--muted)">Export all locally stored business data as JSON or restore a previous backup.</p>
+  <div class="form-actions">
+    <button onclick="backupData()">Download Backup</button>
+    <button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore Backup</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(event)">
+  </div>
+</div>
+
+<div class="section">
+  <h3>Business Information</h3>
+  <p>Currency: Nepalese Rupees (NPR)</p>
+  <p>Storage: Browser localStorage</p>
+  <p>Version: SmartShop Pro 1.0</p>
+  <p>Payment gateway: Manual payment recording in this demo.</p>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+// ========================================
+// SMARTSHOP PRO - BUSINESS MANAGEMENT
+// ========================================
+
+// DATABASE
+
+const defaultDB = {
+  products:[],
+  customers:[],
+  suppliers:[],
+  employees:[],
+  expenses:[],
+  sales:[],
+  activities:[],
+  settings:{
+    name:"SMARTSHOP PRO",
+    phone:"",
+    address:"",
+    pan:"",
+    vat:""
+  }
+};
+
+let db = loadDB();
+let cart = [];
+let invoiceSequence = 1;
+
+function loadDB() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("smartshop_database"));
+    return saved ? {...defaultDB,...saved} : structuredClone(defaultDB);
+  } catch(e) {
+    return structuredClone(defaultDB);
+  }
+}
+
+function saveDB() {
+  localStorage.setItem("smartshop_database",JSON.stringify(db));
+  render();
+}
+
+function money(value) {
+  return "Rs. " + Number(value || 0).toLocaleString("en-IN",{
+    maximumFractionDigits:2
+  });
+}
+
+function id(prefix,collection) {
+  return prefix + "-" + String(collection.length + 1).padStart(4,"0") +
+    "-" + Date.now().toString().slice(-4);
+}
+
+function dateNow() {
+  return new Date().toISOString();
+}
+
+function dateLabel(date) {
+  return new Date(date).toLocaleDateString();
+}
+
+function todayKey(date) {
+  return new Date(date).toDateString();
+}
+
+function toast(message) {
+  const box = document.getElementById("toast");
+  box.innerText = message;
+  box.style.display="block";
+  setTimeout(()=>box.style.display="none",2500);
+}
+
+function value(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function number(id) {
+  return Number(document.getElementById(id).value) || 0;
+}
+
+function logActivity(type,details,amount=0) {
+  db.activities.unshift({
+    date:dateNow(),
+    type,
+    details,
+    amount
+  });
+  db.activities=db.activities.slice(0,300);
+}
+
+// NAVIGATION
+
+function showPage(page,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+
+  if(button) button.classList.add("active");
+
+  const titles={
+    dashboard:"Business Dashboard",
+    billing:"Billing & Invoices",
+    products:"Product Inventory",
+    customers:"Customer Management",
+    suppliers:"Supplier Management",
+    expenses:"Expense Management",
+    employees:"Employee Management",
+    transactions:"Transactions",
+    reports:"Business Reports",
+    settings:"Business Settings"
+  };
+
+  document.getElementById("pageTitle").innerText=titles[page];
+  render();
+}
+
+// PRODUCTS
+
+function addProduct() {
+  const name=value("pName");
+  const buy=number("pBuy");
+  const sell=number("pSell");
+  const stock=number("pStock");
+
+  if(!name || buy<0 || sell<0 || stock<0) {
+    return toast("Enter valid product information.");
+  }
+
+  db.products.push({
+    id:id("PRD",db.products),
+    name,
+    category:value("pCategory"),
+    buy,
+    sell,
+    stock,
+    minimum:number("pMinimum"),
+    barcode:value("pBarcode")
+  });
+
+  logActivity("Product Added",name);
+  ["pName","pCategory","pBuy","pSell","pStock","pBarcode"].forEach(x=>{
+    document.getElementById(x).value="";
+  });
+
+  saveDB();
+  toast("Product added successfully!");
+}
+
+function renderProducts() {
+  const search=value("productSearch").toLowerCase();
+
+  const list=db.products.filter(p=>
+    p.name.toLowerCase().includes(search) ||
+    p.id.toLowerCase().includes(search)
+  );
+
+  document.getElementById("productTable").innerHTML=list.map(p=>`
+    <tr>
+      <td>${p.id}</td>
+      <td>${escapeHTML(p.name)}</td>
+      <td>${escapeHTML(p.category)}</td>
+      <td>${money(p.buy)}</td>
+      <td>${money(p.sell)}</td>
+      <td><span class="badge">${p.stock}</span></td>
+      <td>${money(p.sell-p.buy)}</td>
+      <td class="actions">
+        <button onclick="adjustStock('${p.id}')">Stock</button>
+        <button class="danger" onclick="deleteRecord('products','${p.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+
+  updateProductSelect();
+}
+
+function adjustStock(productId) {
+  const p=db.products.find(x=>x.id===productId);
+  const qty=Number(prompt("Enter stock quantity to add or remove:"));
+
+  if(!Number.isFinite(qty) || qty===0) return;
+
+  if(p.stock+qty<0) return toast("Insufficient stock.");
+
+  p.stock+=qty;
+  logActivity("Stock Updated",p.name,qty);
+  saveDB();
+  toast("Stock updated.");
+}
+
+function updateProductSelect() {
+  const select=document.getElementById("billProduct");
+  if(!select) return;
+
+  select.innerHTML=db.products.map(p=>
+    `<option value="${p.id}">${escapeHTML(p.name)} - ${money(p.sell)} (Stock: ${p.stock})</option>`
+  ).join("");
+}
+
+// CUSTOMERS
+
+function addCustomer() {
+  const name=value("cName");
+  const phone=value("cPhone");
+
+  if(!name) return toast("Customer name is required.");
+
+  db.customers.push({
+    id:id("CUS",db.customers),
+    name,
+    phone,
+    email:value("cEmail"),
+    address:value("cAddress"),
+    purchases:0,
+    credit:0,
+    points:0
+  });
+
+  logActivity("Customer Registered",name);
+
+  ["cName","cPhone","cEmail","cAddress"].forEach(x=>{
+    document.getElementById(x).value="";
+  });
+
+  saveDB();
+  toast("Customer registered.");
+}
+
+function renderCustomers() {
+  const search=value("customerSearch").toLowerCase();
+
+  const list=db.customers.filter(c=>
+    c.name.toLowerCase().includes(search) ||
+    c.phone.includes(search)
+  );
+
+  document.getElementById("customerTable").innerHTML=list.map(c=>`
+    <tr>
+      <td>${c.id}</td>
+      <td>${escapeHTML(c.name)}</td>
+      <td>${escapeHTML(c.phone)}</td>
+      <td>${escapeHTML(c.email)}</td>
+      <td>${money(c.purchases)}</td>
+      <td class="red">${money(c.credit)}</td>
+      <td><button class="danger" onclick="deleteRecord('customers','${c.id}')">Delete</button></td>
+    </tr>
+  `).join("");
+
+  document.getElementById("billCustomer").innerHTML=
+    '<option value="">Walk-in Customer</option>'+
+    db.customers.map(c=>
+      `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.phone)})</option>`
+    ).join("");
+}
+
+// SUPPLIERS
+
+function addSupplier() {
+  const name=value("sName");
+  if(!name) return toast("Supplier name is required.");
+
+  db.suppliers.push({
+    id:id("SUP",db.suppliers),
+    name,
+    phone:value("sPhone"),
+    company:value("sCompany"),
+    pan:value("sPan"),
+    address:value("sAddress")
+  });
+
+  logActivity("Supplier Registered",name);
+  saveDB();
+  toast("Supplier registered.");
+}
+
+function renderSuppliers() {
+  document.getElementById("supplierTable").innerHTML=db.suppliers.map(s=>`
+    <tr>
+      <td>${s.id}</td>
+      <td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(s.company)}</td>
+      <td>${escapeHTML(s.phone)}</td>
+      <td>${escapeHTML(s.pan)}</td>
+      <td>${escapeHTML(s.address)}</td>
+    </tr>
+  `).join("");
+}
+
+// EMPLOYEES
+
+function addEmployee() {
+  const name=value("empName");
+  if(!name) return toast("Enter employee name.");
+
+  db.employees.push({
+    id:id("EMP",db.employees),
+    name,
+    phone:value("empPhone"),
+    role:value("empRole"),
+    salary:number("empSalary")
+  });
+
+  logActivity("Employee Added",name);
+  saveDB();
+  toast("Employee registered.");
+}
+
+function renderEmployees() {
+  document.getElementById("employeeTable").innerHTML=db.employees.map(e=>`
+    <tr>
+      <td>${e.id}</td>
+      <td>${escapeHTML(e.name)}</td>
+      <td>${escapeHTML(e.phone)}</td>
+      <td>${escapeHTML(e.role)}</td>
+      <td>${money(e.salary)}</td>
+    </tr>
+  `).join("");
+}
+
+// BILLING SYSTEM
+
+function addToCart() {
+  const product=db.products.find(p=>p.id===value("billProduct"));
+  const qty=number("billQty");
+
+  if(!product) return toast("Add a product first.");
+  if(qty<=0 || !Number.isInteger(qty)) return toast("Enter a valid quantity.");
+  if(product.stock<qty) return toast("Insufficient stock.");
+
+  const existing=cart.find(x=>x.productId===product.id);
+
+  if(existing) {
+    if(existing.qty+qty>product.stock) return toast("Insufficient stock.");
+    existing.qty+=qty;
+  } else {
+    cart.push({
+      productId:product.id,
+      name:product.name,
+      price:product.sell,
+      buy:product.buy,
+      qty
+    });
+  }
+
+  document.getElementById("billQty").value=1;
+  updateCart();
+}
+
+function removeCart(index) {
+  cart.splice(index,1);
+  updateCart();
+}
+
+function calculateBill() {
+  const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+
+  const discount=number("billDiscount");
+  const taxable=Math.max(0,subtotal-discount);
+  const taxRate=number("billTax");
+
+  const tax=taxable*taxRate/100;
+  const total=taxable+tax;
+
+  return {subtotal,discount,tax,total};
+}
+
+function updateCart() {
+  document.getElementById("cartTable").innerHTML=cart.map((item,i)=>`
+    <tr>
+      <td>${escapeHTML(item.name)}</td>
+      <td>${money(item.price)}</td>
+      <td>${item.qty}</td>
+      <td>${money(item.price*item.qty)}</td>
+      <td><button class="danger" onclick="removeCart(${i})">Remove</button></td>
+    </tr>
+  `).join("");
+
+  const b=calculateBill();
+
+  document.getElementById("subtotal").innerText=money(b.subtotal);
+  document.getElementById("discountShow").innerText=money(b.discount);
+  document.getElementById("taxShow").innerText=money(b.tax);
+  document.getElementById("grandTotal").innerText=money(b.total);
+}
+
+function newBill() {
+  cart=[];
+  document.getElementById("billDiscount").value=0;
+  document.getElementById("billTax").value=0;
+  updateCart();
+}
+
+function completeSale() {
+  if(!cart.length) return toast("Add products to the bill.");
+
+  const customer=db.customers.find(c=>c.id===value("billCustomer"));
+  const bill=calculateBill();
+
+  if(bill.discount>bill.subtotal) return toast("Discount cannot exceed subtotal.");
+  if(bill.total<0) return toast("Invalid bill total.");
+
+  // Confirm stock again before completing.
+  for(const item of cart) {
+    const p=db.products.find(x=>x.id===item.productId);
+    if(!p || p.stock<item.qty) return toast("Stock changed. Check your cart.");
+  }
+
+  const payment=value("paymentMethod");
+  const paid=payment==="Credit (Udhar)" ? 0 : bill.total;
+  const due=bill.total-paid;
+
+  const invoice="INV-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-7);
+
+  const sale={
+    invoice,
+    date:dateNow(),
+    customerId:customer?.id || "",
+    customer:customer?.name || "Walk-in Customer",
+    phone:customer?.phone || "",
+    items:cart.map(x=>({...x})),
+    subtotal:bill.subtotal,
+    discount:bill.discount,
+    tax:bill.tax,
+    total:bill.total,
+    payment,
+    paid,
+    due,
+    cost:cart.reduce((sum,x)=>sum+x.buy*x.qty,0)
+  };
+
+  cart.forEach(item=>{
+    const p=db.products.find(x=>x.id===item.productId);
+    p.stock-=item.qty;
+  });
+
+  db.sales.unshift(sale);
+
+  if(customer) {
+    customer.purchases+=bill.total;
+    customer.credit+=due;
+    customer.points+=Math.floor(bill.total/100);
+  }
+
+  logActivity("Sale Completed",invoice,bill.total);
+
+  db.lastInvoice=sale;
+  cart=[];
+
+  saveDB();
+  updateCart();
+  showInvoice(sale);
+  toast("Sale completed successfully!");
+}
+
+function showInvoice(sale) {
+  if(!sale) return;
+
+  document.getElementById("invoiceShopName").innerText=db.settings.name;
+  document.getElementById("invoiceShopDetails").innerText=
+    db.settings.address+" | "+db.settings.phone+
+    (db.settings.pan?" | PAN: "+db.settings.pan:"")+
+    (db.settings.vat?" | VAT: "+db.settings.vat:"");
+
+  document.getElementById("invoiceNumber").innerText="Invoice: "+sale.invoice;
+  document.getElementById("invoiceCustomer").innerText="Customer: "+sale.customer;
+  document.getElementById("invoicePhone").innerText="Phone: "+(sale.phone||"-");
+
+  document.getElementById("invoiceItems").innerHTML=sale.items.map(item=>`
+    <tr>
+      <td>${escapeHTML(item.name)}</td>
+      <td>${item.qty}</td>
+      <td>${money(item.price)}</td>
+      <td>${money(item.price*item.qty)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("invoiceTotal").innerText=
+    "Total: "+money(sale.total);
+
+  document.getElementById("invoiceFooter").innerText=
+    "Payment: "+sale.payment+" | Paid: "+money(sale.paid)+
+    " | Due: "+money(sale.due)+" | Thank you for shopping!";
+}
+
+function printInvoice() {
+  if(!db.lastInvoice) {
+    return toast("Complete a sale before printing.");
+  }
+
+  showInvoice(db.lastInvoice);
+  window.print();
+}
+
+// EXPENSES
+
+function addExpense() {
+  const title=value("eTitle");
+  const amount=number("eAmount");
+
+  if(!title || amount<=0) return toast("Enter valid expense details.");
+
+  db.expenses.unshift({
+    id:id("EXP",db.expenses),
+    date:dateNow(),
+    title,
+    amount,
+    method:value("eMethod")
+  });
+
+  logActivity("Expense Recorded",title,amount);
+  saveDB();
+  toast("Expense saved.");
+}
+
+function renderExpenses() {
+  document.getElementById("expenseTable").innerHTML=db.expenses.map(e=>`
+    <tr>
+      <td>${dateLabel(e.date)}</td>
+      <td>${escapeHTML(e.title)}</td>
+      <td>${escapeHTML(e.method)}</td>
+      <td>${money(e.amount)}</td>
+    </tr>
+  `).join("");
+}
+
+// TRANSACTIONS
+
+function renderTransactions() {
+  document.getElementById("transactionTable").innerHTML=db.sales.map(s=>`
+    <tr>
+      <td>${s.invoice}</td>
+      <td>${dateLabel(s.date)}</td>
+      <td>${escapeHTML(s.customer)}</td>
+      <td>${escapeHTML(s.payment)}</td>
+      <td>${money(s.total)}</td>
+      <td>${money(s.paid)}</td>
+      <td class="red">${money(s.due)}</td>
+    </tr>
+  `).join("");
+}
+
+// REPORTS
+
+function renderReports() {
+  const revenue=db.sales.reduce((s,x)=>s+x.total,0);
+  const cost=db.sales.reduce((s,x)=>s+x.cost,0);
+  const expenses=db.expenses.reduce((s,x)=>s+x.amount,0);
+  const profit=revenue-cost;
+
+  document.getElementById("reportRevenue").innerText=money(revenue);
+  document.getElementById("reportCost").innerText=money(cost);
+  document.getElementById("reportProfit").innerText=money(profit);
+  document.getElementById("reportNet").innerText=money(profit-expenses);
+
+  const months={};
+
+  db.sales.forEach(s=>{
+    const key=new Date(s.date).toLocaleString("en-US",{
+      month:"long",year:"numeric"
+    });
+
+    if(!months[key]) months[key]={sales:0,count:0};
+    months[key].sales+=s.total;
+    months[key].count++;
+  });
+
+  document.getElementById("monthlyReport").innerHTML=
+    Object.entries(months).map(([month,data])=>`
+      <tr><td>${month}</td><td>${money(data.sales)}</td><td>${data.count}</td></tr>
+    `).join("");
+}
+
+// DASHBOARD
+
+function renderDashboard() {
+  const todaySales=db.sales.filter(s=>
+    todayKey(s.date)===todayKey(dateNow())
+  );
+
+  const todayTotal=todaySales.reduce((s,x)=>s+x.total,0);
+  const total=db.sales.reduce((s,x)=>s+x.total,0);
+  const cost=db.sales.reduce((s,x)=>s+x.cost,0);
+  const expenses=db.expenses.reduce((s,x)=>s+x.amount,0);
+
+  const low=db.products.filter(p=>p.stock<=p.minimum);
+
+  document.getElementById("todaySales").innerText=money(todayTotal);
+  document.getElementById("totalSales").innerText=money(total);
+  document.getElementById("profit").innerText=money(total-cost);
+  document.getElementById("totalExpenses").innerText=money(expenses);
+  document.getElementById("customerCount").innerText=db.customers.length;
+  document.getElementById("supplierCount").innerText=db.suppliers.length;
+  document.getElementById("productCount").innerText=db.products.length;
+  document.getElementById("lowStock").innerText=low.length;
+
+  document.getElementById("stockAlerts").innerHTML=low.length ?
+    low.map(p=>`
+      <div class="notice">
+        ${escapeHTML(p.name)}: Only ${p.stock} items left.
+      </div>
+    `).join("") : "No low-stock products.";
+
+  document.getElementById("recentActivities").innerHTML=
+    db.activities.slice(0,10).map(a=>`
+      <tr>
+        <td>${dateLabel(a.date)}</td>
+        <td>${escapeHTML(a.type)}</td>
+        <td>${escapeHTML(a.details)}</td>
+        <td>${money(a.amount)}</td>
+      </tr>
+    `).join("");
+}
+
+// SETTINGS
+
+function saveSettings() {
+  db.settings={
+    name:value("shopName") || "SMARTSHOP PRO",
+    phone:value("shopPhone"),
+    address:value("shopAddress"),
+    pan:value("shopPan"),
+    vat:value("shopVat")
+  };
+
+  logActivity("Settings Updated","Shop information");
+  saveDB();
+  toast("Shop settings saved.");
+}
+
+function loadSettings() {
+  document.getElementById("shopName").value=db.settings.name;
+  document.getElementById("shopPhone").value=db.settings.phone;
+  document.getElementById("shopAddress").value=db.settings.address;
+  document.getElementById("shopPan").value=db.settings.pan;
+  document.getElementById("shopVat").value=db.settings.vat;
+}
+
+// BACKUP AND RESTORE
+
+function backupData() {
+  const file=new Blob(
+    [JSON.stringify(db,null,2)],
+    {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(file);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="SmartShopPro-Backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Backup downloaded.");
+}
+
+function restoreData(event) {
+  const file=event.target.files[0];
+  if(!file) return;
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    try {
+      const restored=JSON.parse(reader.result);
+
+      const required=["products","customers","suppliers",
+        "employees","expenses","sales","activities","settings"];
+
+      if(!required.every(k=>restored[k]!==undefined)) {
+        throw new Error("Invalid backup structure");
+      }
+
+      if(!confirm("Replace current business data with this backup?")) return;
+
+      db={...defaultDB,...restored};
+      saveDB();
+      loadSettings();
+      toast("Backup restored successfully.");
+    } catch(e) {
+      toast("Invalid backup file.");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+// GENERAL
+
+function escapeHTML(str) {
+  return String(str??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function deleteRecord(collection,recordId) {
+  if(!confirm("Are you sure you want to delete this record?")) return;
+
+  db[collection]=db[collection].filter(x=>x.id!==recordId);
+
+  logActivity("Record Deleted",recordId);
+  saveDB();
+  toast("Record deleted.");
+}
+
+// REFRESH ALL MODULES
+
+function render() {
+  renderDashboard();
+  renderProducts();
+  renderCustomers();
+  renderSuppliers();
+  renderEmployees();
+  renderExpenses();
+  renderTransactions();
+  renderReports();
+  updateCart();
+}
+
+document.getElementById("billDiscount").addEventListener("input",updateCart);
+document.getElementById("billTax").addEventListener("input",updateCart);
+
+document.getElementById("billCustomer").addEventListener("change",()=>{
+  const customer=db.customers.find(c=>c.id===value("billCustomer"));
+
+  document.getElementById("invoiceCustomer").innerText=
+    "Customer: "+(customer?.name || "Walk-in Customer");
+
+  document.getElementById("invoicePhone").innerText=
+    "Phone: "+(customer?.phone || "-");
+});
+
+// INITIALIZATION
+
+document.getElementById("today").innerText=
+  new Date().toLocaleString();
+
+loadSettings();
+render();
+updateCart();
+
+</script>
+
+</body>
+</html>
